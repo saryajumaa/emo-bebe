@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emine'nin Doğum Günü</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #c0586a;
+    --gold: #d4a843;
+    --cream: #fdf6ee;
+    --deep: #1a0a10;
+    --blush: #f5d6d9;
+    --wine: #7a1f35;
+    --petal: #e8b4bc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--rose);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s ease;
+  }
+
+  /* CANVAS BACKGROUND */
+  #bgCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-badge {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    font-weight: 300;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--cream);
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .hero-title span {
+    display: block;
+    color: var(--rose);
+    font-style: italic;
+    -webkit-text-stroke: 1px var(--rose);
+  }
+
+  .hero-title .outline {
+    -webkit-text-stroke: 1px var(--cream);
+    color: transparent;
+    font-style: normal;
+  }
+
+  .hero-sub {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    font-weight: 300;
+    color: var(--petal);
+    margin-top: 2rem;
+    letter-spacing: 0.15em;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 2.5rem auto;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  .divider-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .divider-line.right {
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  /* SVG DIAMOND SYMBOL */
+  .sym {
+    width: 20px;
+    height: 20px;
+    fill: var(--gold);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.5s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .scroll-arrow {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* FLOATING PETALS */
+  .petals-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    top: -60px;
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 2;
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-text {
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--petal);
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  /* CANDLES */
+  .candles-section {
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .candles-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    margin: 3rem auto;
+    flex-wrap: wrap;
+  }
+
+  .candle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .candle:hover { transform: scale(1.1); }
+
+  .candle-svg {
+    width: 40px;
+    height: 90px;
+    overflow: visible;
+  }
+
+  .flame-group {
+    transition: opacity 0.4s ease;
+  }
+  .flame-group.off { opacity: 0; }
+
+  .candle-label {
+    margin-top: 0.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* WISH CARD */
+  .wish-card {
+    border: 1px solid rgba(212, 168, 67, 0.3);
+    background: linear-gradient(135deg, rgba(192,88,106,0.08), rgba(212,168,67,0.05));
+    border-radius: 2px;
+    padding: clamp(2rem, 5vw, 4rem) clamp(2rem, 5vw, 5rem);
+    margin: 3rem auto;
+    max-width: 680px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wish-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--rose), var(--gold), transparent);
+  }
+
+  .wish-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--rose), var(--gold), transparent);
+  }
+
+  .wish-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--cream);
+  }
+
+  .wish-signature {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* STARS / SPARKLE ROW */
+  .sparkle-row {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2.5rem 0;
+  }
+
+  .sparkle {
+    animation: sparkleAnim 2s ease-in-out infinite;
+  }
+
+  .sparkle:nth-child(2) { animation-delay: 0.4s; }
+  .sparkle:nth-child(3) { animation-delay: 0.8s; }
+  .sparkle:nth-child(4) { animation-delay: 1.2s; }
+  .sparkle:nth-child(5) { animation-delay: 1.6s; }
+
+  /* FINAL BLAST */
+  .finale {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .finale-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 900;
+    color: transparent;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 50%, var(--petal) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    line-height: 1;
+    animation: shimmer 3s ease-in-out infinite;
+    background-size: 200%;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .blast-btn {
+    margin-top: 3rem;
+    padding: 1rem 3rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.4s ease;
+  }
+
+  .blast-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+
+  .blast-btn:hover { color: var(--deep); }
+  .blast-btn:hover::before { transform: translateX(0); }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 3rem;
+    border-top: 1px solid rgba(212,168,67,0.15);
+  }
+
+  footer p {
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    color: rgba(253,246,238,0.3);
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes petalFall {
+    0%   { transform: translateX(0) rotate(0deg); opacity: 0.8; }
+    50%  { transform: translateX(30px) rotate(180deg); opacity: 0.5; }
+    100% { transform: translateX(-15px) rotate(360deg) translateY(110vh); opacity: 0; }
+  }
+
+  @keyframes flameFlicker {
+    0%,100% { transform: scaleX(1) scaleY(1) translateY(0); }
+    25% { transform: scaleX(0.85) scaleY(1.1) translateY(-2px); }
+    75% { transform: scaleX(1.1) scaleY(0.95) translateY(1px); }
+  }
+
+  @keyframes scrollPulse {
+    0%,100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.6); opacity: 0.4; }
+  }
+
+  @keyframes sparkleAnim {
+    0%,100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes revealSection {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="petals-container" id="petalsContainer"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-badge">✦ Özel Bir Gün ✦</p>
+  <h1 class="hero-title">
+    <span class="outline">Mutlu</span>
+    <span>Yıllar</span>
+    Emine
+  </h1>
+  <p class="hero-sub">Bugün senin günün — Her anı büyülü olsun</p>
+  <div class="divider">
+    <div class="divider-line"></div>
+    <svg class="sym" viewBox="0 0 24 24"><path d="M12 2l2.5 7.5H22l-6.5 4.7 2.5 7.5L12 17.2 5.9 21.7l2.5-7.5L2 9.5h7.5z"/></svg>
+    <div class="divider-line right"></div>
+  </div>
+  <div class="scroll-hint">
+    <span>Aşağı Kaydır</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- CANDLES -->
+<div class="candles-section reveal">
+  <p class="section-label">✦ Mumları Üfle ✦</p>
+  <h2 class="section-title" style="font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,3rem); margin-bottom:0.5rem;">Bir Dilek Tut...</h2>
+  <p style="color:var(--petal); font-size:1rem; letter-spacing:0.1em; margin-bottom:0.5rem;">Her mumu tıkla ve üfle!</p>
+  <div class="candles-row" id="candlesRow"></div>
+</div>
+
+<!-- MESSAGE -->
+<section class="reveal">
+  <p class="section-label">✦ Sana Özel ✦</p>
+  <h2 class="section-title">Sevgili Emine</h2>
+  <div class="wish-card">
+    <p class="wish-text">
+      "Hayatın her sayfası umutla dolu olsun,<br>
+      gözlerin hep o en güzel ışıkla parlasın.<br>
+      Bu yeni yaşın sana sağlık, neşe<br>
+      ve sonsuz mutluluk getirsin..."
+    </p>
+    <p class="wish-signature">— Sevgiyle ✦</p>
+  </div>
+</section>
+
+<!-- SPARKLE ROW -->
+<div class="sparkle-row reveal">
+  <svg class="sparkle" width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L17.5 14 L30 16 L17.5 18 L16 30 L14.5 18 L2 16 L14.5 14 Z" fill="#d4a843"/>
+  </svg>
+  <svg class="sparkle" width="22" height="22" viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L17.5 14 L30 16 L17.5 18 L16 30 L14.5 18 L2 16 L14.5 14 Z" fill="#c0586a"/>
+  </svg>
+  <svg class="sparkle" width="38" height="38" viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L17.5 14 L30 16 L17.5 18 L16 30 L14.5 18 L2 16 L14.5 14 Z" fill="#e8b4bc"/>
+  </svg>
+  <svg class="sparkle" width="22" height="22" viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L17.5 14 L30 16 L17.5 18 L16 30 L14.5 18 L2 16 L14.5 14 Z" fill="#c0586a"/>
+  </svg>
+  <svg class="sparkle" width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L17.5 14 L30 16 L17.5 18 L16 30 L14.5 18 L2 16 L14.5 14 Z" fill="#d4a843"/>
+  </svg>
+</div>
+
+<!-- FINALE -->
+<div class="finale reveal">
+  <p class="section-label">✦ Kutlama Zamanı ✦</p>
+  <h2 class="finale-title">Yaşa!</h2>
+  <p style="color:var(--petal); font-size:1.1rem; margin-top:1.5rem; letter-spacing:0.1em;">Konfeti yağdır, kutlamayı başlat!</p>
+  <button class="blast-btn" id="blastBtn" onclick="launchConfetti()">✦ KUTLA ✦</button>
+</div>
+
+<footer>
+  <p>✦ &nbsp; Emine'ye özel hazırlandı &nbsp; ✦</p>
+</footer>
+
+<script>
+// ---- CURSOR ----
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ---- BACKGROUND CANVAS (floating orbs) ----
+const bgC = document.getElementById('bgCanvas');
+const bgCtx = bgC.getContext('2d');
+let W, H;
+function resizeBg() { W = bgC.width = innerWidth; H = bgC.height = innerHeight; }
+resizeBg(); window.addEventListener('resize', resizeBg);
+
+const orbs = Array.from({length: 12}, () => ({
+  x: Math.random() * innerWidth,
+  y: Math.random() * innerHeight,
+  r: 80 + Math.random() * 180,
+  dx: (Math.random() - 0.5) * 0.3,
+  dy: (Math.random() - 0.5) * 0.3,
+  hue: Math.random() > 0.5 ? '#c0586a' : '#d4a843',
+}));
+
+function drawBg() {
+  bgCtx.clearRect(0, 0, W, H);
+  orbs.forEach(o => {
+    o.x += o.dx; o.y += o.dy;
+    if (o.x < -o.r) o.x = W + o.r;
+    if (o.x > W + o.r) o.x = -o.r;
+    if (o.y < -o.r) o.y = H + o.r;
+    if (o.y > H + o.r) o.y = -o.r;
+    const g = bgCtx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+    g.addColorStop(0, o.hue + '22');
+    g.addColorStop(1, 'transparent');
+    bgCtx.fillStyle = g;
+    bgCtx.beginPath();
+    bgCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    bgCtx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ---- PETALS (SVG rose petals) ----
+const petalContainer = document.getElementById('petalsContainer');
+const petalSVG = (color) => `
+  <svg width="18" height="24" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="9" cy="14" rx="7" ry="10" fill="${color}" opacity="0.7"/>
+    <ellipse cx="9" cy="8" rx="4" ry="6" fill="${color}" opacity="0.5"/>
+  </svg>`;
+
+const petalColors = ['#c0586a','#e8b4bc','#d4a843','#f5d6d9','#7a1f35'];
+function spawnPetal() {
+  const d = document.createElement('div');
+  d.className = 'petal';
+  const color = petalColors[Math.floor(Math.random() * petalColors.length)];
+  d.innerHTML = petalSVG(color);
+  d.style.left = Math.random() * 100 + 'vw';
+  const dur = 6 + Math.random() * 8;
+  d.style.animationDuration = dur + 's';
+  d.style.animationDelay = Math.random() * 4 + 's';
+  d.style.transform = `scale(${0.5 + Math.random()})`;
+  petalContainer.appendChild(d);
+  setTimeout(() => d.remove(), (dur + 4) * 1000);
+}
+setInterval(spawnPetal, 600);
+
+// ---- CANDLES ----
+const candlesRow = document.getElementById('candlesRow');
+const candleColors = ['#c0586a','#d4a843','#e8b4bc','#7a1f35','#f5d6d9','#d4a843','#c0586a'];
+const candleLabels = ['S','E','V','G','İ','L','İ'];
+
+function makeCandleSVG(color, lit) {
+  return `<svg class="candle-svg" viewBox="0 0 40 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Wick -->
+    <line x1="20" y1="6" x2="20" y2="20" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Flame group -->
+    <g class="flame-group${lit ? '' : ' off'}" style="transform-origin:20px 14px; animation: flameFlicker 0.9s ease-in-out infinite;">
+      <!-- Outer flame -->
+      <ellipse cx="20" cy="12" rx="6" ry="9" fill="#ffd04a" opacity="0.85"/>
+      <!-- Inner flame -->
+      <ellipse cx="20" cy="14" rx="3" ry="5" fill="#fff8c0" opacity="0.95"/>
+      <!-- Glow -->
+      <ellipse cx="20" cy="12" rx="10" ry="12" fill="#d4a84322" opacity="0.5"/>
+    </g>
+    <!-- Candle body -->
+    <rect x="12" y="20" width="16" height="55" rx="3" fill="${color}"/>
+    <!-- Shine -->
+    <rect x="14" y="24" width="4" height="30" rx="2" fill="white" opacity="0.18"/>
+    <!-- Drip -->
+    <path d="M20 20 Q22 26 21 30 Q20 32 19 30 Q18 26 20 20Z" fill="${color}" opacity="0.5"/>
+    <!-- Base -->
+    <rect x="9" y="73" width="22" height="6" rx="2" fill="#1a0a10" opacity="0.25"/>
+  </svg>`;
+}
+
+const candleStates = candleColors.map(() => true);
+candleColors.forEach((color, i) => {
+  const div = document.createElement('div');
+  div.className = 'candle';
+  div.innerHTML = makeCandleSVG(color, true);
+  const lbl = document.createElement('div');
+  lbl.className = 'candle-label';
+  lbl.textContent = candleLabels[i];
+  div.appendChild(lbl);
+  div.onclick = () => {
+    candleStates[i] = !candleStates[i];
+    div.innerHTML = makeCandleSVG(color, candleStates[i]);
+    const lbl2 = document.createElement('div');
+    lbl2.className = 'candle-label';
+    lbl2.textContent = candleLabels[i];
+    div.appendChild(lbl2);
+    // Re-attach click
+    div.onclick = null;
+    rebindCandle(div, i, color);
+    if (candleStates.every(s => !s)) {
+      setTimeout(launchConfetti, 300);
+    }
+  };
+  candlesRow.appendChild(div);
+});
+
+function rebindCandle(div, i, color) {
+  div.onclick = () => {
+    candleStates[i] = !candleStates[i];
+    div.innerHTML = makeCandleSVG(color, candleStates[i]);
+    const lbl2 = document.createElement('div');
+    lbl2.className = 'candle-label';
+    lbl2.textContent = candleLabels[i];
+    div.appendChild(lbl2);
+    div.onclick = null;
+    rebindCandle(div, i, color);
+    if (candleStates.every(s => !s)) {
+      setTimeout(launchConfetti, 300);
+    }
+  };
+}
+
+// ---- CONFETTI ----
+const confC = document.getElementById('confettiCanvas');
+const confCtx = confC.getContext('2d');
+confC.width = innerWidth; confC.height = innerHeight;
+window.addEventListener('resize', () => { confC.width = innerWidth; confC.height = innerHeight; });
+
+let particles = [];
+const confColors = ['#c0586a','#d4a843','#e8b4bc','#f5d6d9','#7a1f35','#ffd04a','#fff8c0'];
+
+function launchConfetti() {
+  for (let i = 0; i < 200; i++) {
+    particles.push({
+      x: Math.random() * confC.width,
+      y: -10,
+      r: 4 + Math.random() * 8,
+      d: Math.random() * 200,
+      color: confColors[Math.floor(Math.random() * confColors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltAngle: 0,
+      tiltSpeed: 0.1 + Math.random() * 0.2,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 3,
+      alpha: 1,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle',
+    });
+  }
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confCtx.clearRect(0, 0, confC.width, confC.height);
+  if (!particles.length) return;
+  particles.forEach(p => {
+    confCtx.save();
+    confCtx.globalAlpha = p.alpha;
+    confCtx.fillStyle = p.color;
+    confCtx.translate(p.x, p.y);
+    confCtx.rotate(p.tiltAngle);
+    if (p.shape === 'rect') {
+      confCtx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 0.5);
+    } else {
+      confCtx.beginPath();
+      confCtx.arc(0, 0, p.r/2, 0, Math.PI*2);
+      confCtx.fill();
+    }
+    confCtx.restore();
+    p.x += p.vx;
+    p.y += p.vy;
+    p.tiltAngle += p.tiltSpeed;
+    p.alpha -= 0.008;
+    if (p.y > confC.height + 20) p.alpha = 0;
+  });
+  particles = particles.filter(p => p.alpha > 0);
+  if (particles.length > 0) requestAnimationFrame(animateConfetti);
+  else confCtx.clearRect(0, 0, confC.width, confC.height);
+}
+
+// ---- SCROLL REVEAL ----
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+reveals.forEach(r => observer.observe(r));
+
+// Add flicker style to document
+const flickerStyle = document.createElement('style');
+flickerStyle.textContent = `
+@keyframes flameFlicker {
+  0%,100% { transform: scaleX(1) scaleY(1) translateY(0); }
+  25% { transform: scaleX(0.85) scaleY(1.1) translateY(-2px); }
+  75% { transform: scaleX(1.1) scaleY(0.95) translateY(1px); }
+}`;
+document.head.appendChild(flickerStyle);
+</script>
+</body>
+</html>
